@@ -480,6 +480,17 @@ with st.sidebar:
         "**Bước 3:** Nhấn **🚀 TÌM ĐƯỜNG**"
     )
 
+    st.divider()
+
+    st.subheader("🗺️ Hiển thị đường")
+    display_mode = st.radio(
+        "Chọn đường hiển thị:",
+        ["Cả hai", "Chỉ AI", "Chỉ Dijkstra"],
+        horizontal=True
+    )
+
+    st.divider()
+
     st.subheader("📌 Trạng thái")
     start_node = None
     dest_node = None
@@ -543,6 +554,30 @@ with st.sidebar:
 # ===== MAP =====
 m = folium.Map(location=[10.7340, 106.7216], zoom_start=14, tiles="OpenStreetMap")
 
+# Ranh giới Quận 7 - chỉ vẽ đường viền để không chặn click
+district7_boundary = [
+    [10.7550, 106.6950],  # Điểm Bắc
+    [10.7600, 106.7100],  # Điểm Đông Bắc
+    [10.7500, 106.7350],  # Điểm Đông
+    [10.7350, 106.7450],  # Điểm Đông Nam 1
+    [10.7200, 106.7500],  # Điểm Đông Nam 2
+    [10.7000, 106.7450],  # Điểm Nam Đông
+    [10.6950, 106.7200],  # Điểm Nam
+    [10.7000, 106.6900],  # Điểm Tây Nam
+    [10.7200, 106.6850],  # Điểm Tây
+    [10.7400, 106.6900],  # Điểm Tây Bắc
+    [10.7550, 106.6950],  # Quay về điểm đầu
+]
+
+folium.PolyLine(
+    locations=district7_boundary,
+    color="#667eea",
+    weight=3,
+    opacity=0.7,
+    dash_array="10, 5",
+    tooltip="<b>Ranh giới Quận 7</b>"
+).add_to(m)
+
 if st.session_state.start_point:
     folium.Marker(
         st.session_state.start_point,
@@ -560,8 +595,8 @@ if st.session_state.dest_point:
 if st.session_state.results:
     results = st.session_state.results
 
-    # Dijkstra path
-    if results["dijkstra"]["path"]:
+    # Dijkstra path - chỉ hiển thị nếu được chọn
+    if (display_mode in ["Cả hai", "Chỉ Dijkstra"]) and results["dijkstra"]["path"]:
         d_coords = [res["node_coords"][n] for n in results["dijkstra"]["path"] if n in res["node_coords"]]
         if len(d_coords) >= 2:
             folium.PolyLine(
@@ -572,8 +607,8 @@ if st.session_state.results:
                 popup=f"<b>🔵 Dijkstra</b><br>Time: {format_time(results['dijkstra']['time'])}"
             ).add_to(m)
 
-    # AI / Fallback path
-    if results["ai"]["path"]:
+    # AI / Fallback path - chỉ hiển thị nếu được chọn
+    if (display_mode in ["Cả hai", "Chỉ AI"]) and results["ai"]["path"]:
         a_coords = [res["node_coords"][n] for n in results["ai"]["path"] if n in res["node_coords"]]
         if len(a_coords) >= 2:
             is_fb = results["ai"].get("fallback", False)
