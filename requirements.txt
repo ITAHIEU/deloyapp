@@ -3,3 +3,7 @@ pandas
 numpy
 networkx
 scikit-learn
+folium
+matplotlib
+streamlit-folium
+
